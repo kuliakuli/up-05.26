@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель задач</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 100%;
+            min-height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- HEADER --- */
+        .header {
+            background: #ffffff;
+            border-radius: 40px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            height: 130px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 120px;
+            flex-shrink: 0;
+        }
+
+        .logo-container {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header-btn {
+            background-color: #f1f5f9;
+            border-radius: 50px;
+            padding: 4px 12px;
+            text-align: center;
+            font-size: 12px;
+            color: #475569;
+            cursor: pointer;
+            border: none;
+        }
+
+        .header-center {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .employee-info-bar {
+            background: #f1f5f9;
+            border-radius: 40px;
+            padding: 6px 15px;
+        }
+
+        .employee-info-bar select {
+            width: 100%;
+            background: transparent;
+            border: none;
+            font-weight: bold;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .tool-icons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #e2e8f0;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .icon-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .header-right {
+            background: #f8fafc;
+            border-radius: 30px;
+            width: 200px;
+            height: 110px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stats-label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #64748b;
+        }
+
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            width: 100%;
+            height: 60px;
+            gap: 2px;
+        }
+
+        .chart-bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .chart-bar {
+            width: 100%;
+            max-width: 18px;
+            background: #4f46e5;
+            border-radius: 4px 4px 0 0;
+            min-height: 4px;
+        }
+
+        .chart-label {
+            font-size: 8px;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        /* --- ОСНОВНАЯ ЧАСТЬ --- */
+        .body-wrapper {
+            display: flex;
+            gap: 20px;
+            flex-grow: 1;
+        }
+
+        .sidebar-left {
+            width: 240px;
+            background: #ffffff;
+            border-radius: 40px;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+
+        .task-list-header {
+            background: #f1f5f9;
+            border-radius: 30px;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .task-card {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .task-card-text {
+            font-size: 13px;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .task-card-btn {
+            background: #e2e8f0;
+            border-radius: 20px;
+            padding: 4px 16px;
+            font-size: 11px;
+            border: none;
+            cursor: pointer;
+            align-self: flex-end;
+            width: auto;
+            white-space: nowrap;
+        }
+
+        .active-badge {
+            background: #4f46e5;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 12px;
+            font-size: 10px;
+            align-self: flex-end;
+        }
+
+        .done-badge {
+            background: #10b981;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 12px;
+            font-size: 10px;
+            align-self: flex-end;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .current-task-section {
+            background: #ffffff;
+            border-radius: 40px;
+            padding: 20px;
+        }
+
+        .section-label {
+            background: #f1f5f9;
+            border-radius: 30px;
+            display: inline-block;
+            padding: 4px 18px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #334155;
+            margin-bottom: 15px;
+        }
+
+        .task-view-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .task-info-block {
+            flex: 2;
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 15px;
+            min-height: 150px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .task-comment-block {
+            flex: 1;
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .comment-input {
+            width: 100%;
+            height: 80px;
+            resize: none;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background-color: #fff;
+        }
+
+        .comment-btn {
+            background-color: #4f46e5;
+            border-radius: 50px;
+            padding: 6px 20px;
+            align-self: flex-end;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* --- CREATE TASK --- */
+        .create-task-section {
+            background: #ffffff;
+            border-radius: 40px;
+            padding: 24px;
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        .create-form {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-label {
+            font-weight: bold;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            color: #334155;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            height: 60px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            background-color: #f1f5f9;
+            border-radius: 50px;
+            padding: 6px 25px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .action-btn:first-child {
+            background-color: #4f46e5;
+            color: white;
+        }
+
+        .big-icon-area {
+            width: 220px;
+            height: 280px;
+            background: #f1f5f9;
+            border-radius: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .big-icon-box {
+            width: 100%;
+            height: 100%;
+        }
+
+        .big-icon-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* --- SIDEBAR RIGHT --- */
+        .sidebar-right {
+            width: 200px;
+            background: #ffffff;
+            border-radius: 40px;
+            padding: 20px;
+            flex-shrink: 0;
+            height: 440px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .time-label {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .time-display-box {
+            background: #f1f5f9;
+            border-radius: 15px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 5px 0;
+            font-weight: bold;
+        }
+
+        .timer-container {
+            background: #f1f5f9;
+            border-radius: 15px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .sidebar-btn {
+            flex: 1;
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 4px;
+            text-align: center;
+            font-size: 11px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .sidebar-btn.start {
+            background-color: #4f46e5;
+            color: white;
+        }
+
+        .sidebar-btn.stop {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .sidebar-btn.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .timer-img-container {
+            width: 100%;
+            height: 200px;
+            margin-top: 15px;
+            overflow: hidden;
+            border-radius: 16px;
+        }
+
+        .timer-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        @media (max-width: 1000px) {
+            .body-wrapper {
+                flex-wrap: wrap;
+            }
+            .sidebar-left, .sidebar-right {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .header {
+                height: auto;
+                flex-wrap: wrap;
+            }
+            .header-right {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <header class="header">
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="https://i.pinimg.com/736x/8d/4c/c2/8d4cc2a6a6efd4ae598887fe1d068f45.jpg" alt="Логотип">
+                </div>
+                <div class="header-btn">Настройки</div>
+            </div>
+
+            <div class="header-center">
+                <div class="employee-info-bar">
+                    <select id="userSelect" onchange="changeUser()">
+                        {% for user in users %}
+                            <option value="{{ user.id }}" {% if user.id == selected_user.id %}selected{% endif %}>
+                                {{ user.full_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="tool-icons">
+                    <div class="icon-box"><img src="https://i.pinimg.com/736x/fb/00/cd/fb00cd16c3d874e243650e41eb2a017b.jpg" alt="Инструмент 1"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/1200x/33/95/43/339543306bd18b165bf59e4792ddf151.jpg" alt="Инструмент 2"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/1200x/bb/eb/a8/bbeba87ebcf60e6e6fe4c004eef4aa0a.jpg" alt="Инструмент 3"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/736x/d3/ba/6e/d3ba6e022eef3cfb4bd5edaa431b9979.jpg" alt="Инструмент 4"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/736x/39/27/a1/3927a1924cf1f1e65fb8969f3ea2109d.jpg" alt="Инструмент 5"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/736x/7a/22/c5/7a22c5634645246078e9d62e09e7f0af.jpg" alt="Инструмент 6"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/736x/1b/a5/56/1ba556095ed774535664a40a83614156.jpg" alt="Инструмент 7"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/736x/43/3e/38/433e3828abce0ce5b3fdc66f1161c7b5.jpg" alt="Инструмент 8"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/736x/83/64/d3/8364d3f69ce34f91049c2b9eb51b4710.jpg" alt="Инструмент 9"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/736x/c2/32/03/c23203181495828408559f206a3a6a55.jpg" alt="Инструмент 10"></div>
+                    <div class="icon-box"><img src="https://i.pinimg.com/736x/58/30/90/5830903fed0ad1302f17dc8552238404.jpg" alt="Инструмент 11"></div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="stats-label">СТАТИСТИКА СОТРУДНИКА</div>
+                <div class="chart-container" id="stats-chart">
+                </div>
+            </div>
+        </header>
+
+        <div class="body-wrapper">
+
+            <aside class="sidebar-left">
+                <div class="task-list-header">ЗАДАЧИ ДЛЯ ВЫПОЛНЕНИЯ</div>
+                {% for task in tasks %}
+                    <div class="task-card" style="{% if task.status == 'done' %}opacity: 0.6; text-decoration: line-through;{% endif %}">
+                        <div class="task-card-text">
+                            <strong>{{ task.title }}</strong><br>
+                            {{ task.description|truncatechars:50 }}
+                        </div>
+                        {% if task.status == 'done' %}
+                            <span class="done-badge">✅ Выполнена</span>
+                        {% elif task.status == 'in_progress' %}
+                            <span class="active-badge">Активна</span>
+                        {% else %}
+                            <form method="POST" action="{% url 'take_task' task.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="task-card-btn">Выполнить</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div style="padding: 12px; text-align: center; color: #94a3b8;">Нет назначенных задач</div>
+                {% endfor %}
+            </aside>
+
+            <main class="main-content">
+
+                <section class="current-task-section">
+                    <div class="section-label">ТЕКУЩАЯ ЗАДАЧА</div>
+                    <div class="task-view-container">
+                        <div class="task-info-block">
+                            {% if task %}
+                                <strong>НАЗВАНИЕ:</strong> {{ task.title }}<br>
+                                <strong>ПРОЕКТ:</strong> {{ task.project.project_name }}<br>
+                                <strong>ОПИСАНИЕ:</strong><br>
+                                {{ task.description|linebreaks }}
+                                <div style="margin-top: 10px; display: flex; gap: 10px; align-items: center;">
+                                    <form method="POST" action="{% url 'complete_task' task.id %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="comment-btn" style="background-color: #10b981;">
+                                            ✅ Завершить
+                                        </button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <div style="color: #94a3b8;">Нет текущей активной задачи.</div>
+                            {% endif %}
+                        </div>
+                        <div class="task-comment-block">
+                            <div><strong>КОММЕНТАРИЙ:</strong></div>
+                            {% if task %}
+                            <form method="POST" action="{% url 'add_comment' task.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="user_id" value="{{ selected_user.id }}">
+                                <textarea name="content" class="comment-input" placeholder="Введите ваш комментарий..."></textarea>
+                                <button type="submit" class="comment-btn">Сохранить</button>
+                            </form>
+                            {% else %}
+                                <div style="color: #94a3b8; font-size: 13px;">Выберите задачу, чтобы оставить комментарий.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                <section class="create-task-section">
+                    <div class="create-form">
+                        <div class="section-label">СОЗДАНИЕ ЗАДАЧИ</div>
+                        <form method="POST" action="{% url 'create_task' %}" style="display: contents;">
+                            {% csrf_token %}
+                            <label class="form-label">
+                                НАЗВАНИЕ:
+                                <input type="text" name="title" class="form-input" required>
+                            </label>
+                            <label class="form-label">
+                                ПРОЕКТ:
+                                <select name="project" class="form-select">
+                                    {% for project in projects %}
+                                        <option value="{{ project.id }}">{{ project.project_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label class="form-label">
+                                ИСПОЛНИТЕЛЬ:
+                                <select name="assigned_to" class="form-select">
+                                    {% for user in users %}
+                                        <option value="{{ user.id }}" {% if user.id == selected_user.id %}selected{% endif %}>
+                                            {{ user.full_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label class="form-label">
+                                ОПИСАНИЕ:
+                                <textarea name="description" class="form-textarea"></textarea>
+                            </label>
+                            <label class="form-label">
+                                ПРИОРИТЕТ:
+                                <select name="priority" class="form-select">
+                                    <option value="low">Низкий</option>
+                                    <option value="medium" selected>Средний</option>
+                                    <option value="high">Высокий</option>
+                                </select>
+                            </label>
+                            <div class="form-actions">
+                                <button type="submit" class="action-btn">Создать</button>
+                                <button type="reset" class="action-btn">Отменить</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="big-icon-area">
+                        <div class="big-icon-box">
+                            <img src="https://i.pinimg.com/736x/1e/63/41/1e63417fbbe8f91d8b372e78f8a88b3e.jpg" alt="Иллюстрация задачи">
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+
+            <aside class="sidebar-right">
+                <div class="time-label">ВРЕМЯ СЕЙЧАС</div>
+                <div class="time-display-box" id="current-time">--:--:--</div>
+
+                <div>
+                    <div style="text-align: center; font-weight: 600; margin-top: 4px; font-size: 13px; color: #334155;">ТАЙМЕР</div>
+                    <div class="timer-container" id="timer-display">00:00:00</div>
+
+                    <div class="timer-controls">
+                        <button class="sidebar-btn start" id="toggle-btn">СТАРТ</button>
+                        <button class="sidebar-btn disabled" id="resume-btn">ВОЗОБН.</button>
+                    </div>
+                </div>
+
+                <div class="timer-img-container">
+                    <img src="https://i.pinimg.com/736x/01/51/b4/0151b4d27ff0ab7bce450eb7467509de.jpg" alt="Картинка под таймером">
+                </div>
+            </aside>
+
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const userIdParam = params.get('user_id');
+            const storedUserId = localStorage.getItem('selectedUserId');
+
+            if (!userIdParam && storedUserId) {
+                window.location.href = '?user_id=' + storedUserId;
+                return;
+            }
+
+            if (userIdParam) {
+                localStorage.setItem('selectedUserId', userIdParam);
+            }
+
+            const timeDisplay = document.getElementById('current-time');
+            function updateClock() {
+                const now = new Date();
+                timeDisplay.textContent = now.toLocaleTimeString('ru-RU', { hour12: false });
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            const timerDisplay = document.getElementById('timer-display');
+            const toggleBtn = document.getElementById('toggle-btn');
+            const resumeBtn = document.getElementById('resume-btn');
+
+            let timerInterval = null;
+            let elapsedSeconds = 0;
+
+            function formatTime(totalSeconds) {
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                const pad = (num) => String(num).padStart(2, '0');
+                return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+            }
+
+            function updateTimerDisplay() {
+                timerDisplay.textContent = formatTime(elapsedSeconds);
+            }
+
+            function updateButtonsState() {
+                const isRunning = timerInterval !== null;
+                if (isRunning) {
+                    toggleBtn.textContent = 'СТОП';
+                    toggleBtn.className = 'sidebar-btn stop';
+                    resumeBtn.classList.add('disabled');
+                } else if (elapsedSeconds === 0) {
+                    toggleBtn.textContent = 'СТАРТ';
+                    toggleBtn.className = 'sidebar-btn start';
+                    resumeBtn.classList.add('disabled');
+                } else {
+                    toggleBtn.textContent = 'СТАРТ';
+                    toggleBtn.className = 'sidebar-btn start';
+                    resumeBtn.classList.remove('disabled');
+                }
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                updateButtonsState();
+            }
+
+            function startTimer(reset = false) {
+                if (reset) {
+                    elapsedSeconds = 0;
+                    updateTimerDisplay();
+                }
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                }
+                timerInterval = setInterval(() => {
+                    elapsedSeconds++;
+                    updateTimerDisplay();
+                }, 1000);
+                updateButtonsState();
+            }
+
+            toggleBtn.addEventListener('click', () => {
+                if (timerInterval) {
+                    stopTimer();
+                } else {
+                    startTimer(true);
+                }
+            });
+
+            resumeBtn.addEventListener('click', () => {
+                if (!timerInterval && elapsedSeconds > 0) {
+                    startTimer(false);
+                }
+            });
+
+            timerDisplay.addEventListener('dblclick', () => {
+                stopTimer();
+                elapsedSeconds = 0;
+                updateTimerDisplay();
+                updateButtonsState();
+            });
+
+            const chartContainer = document.getElementById('stats-chart');
+            const daysOfWeek = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+            function buildChart(data) {
+                chartContainer.innerHTML = '';
+                const maxValue = Math.max(...data, 1);
+                data.forEach((value, index) => {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'chart-bar-wrapper';
+                    const bar = document.createElement('div');
+                    bar.className = 'chart-bar';
+                    const heightPercent = Math.max(8, (value / maxValue) * 100);
+                    bar.style.height = `${heightPercent}%`;
+                    const label = document.createElement('div');
+                    label.className = 'chart-label';
+                    label.textContent = daysOfWeek[index];
+                    wrapper.appendChild(bar);
+                    wrapper.appendChild(label);
+                    chartContainer.appendChild(wrapper);
+                });
+            }
+
+            {% if stats_data_json %}
+                const statsData = JSON.parse('{{ stats_data_json|safe }}');
+                buildChart(statsData);
+            {% else %}
+                const randomData = daysOfWeek.map(() => Math.floor(Math.random() * 8) + 1);
+                buildChart(randomData);
+            {% endif %}
+        });
+
+        function changeUser() {
+            const select = document.getElementById('userSelect');
+            const userId = select.value;
+            localStorage.setItem('selectedUserId', userId);
+            window.location.href = '?user_id=' + userId;
+        }
+    </script>
+</body>
+</html>
